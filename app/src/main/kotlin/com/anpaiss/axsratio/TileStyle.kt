@@ -16,6 +16,12 @@ data class TileColors(
  * (i rapporti sono documentati nel commento di ciascun colore).
  */
 enum class TileStyle(val label: String) {
+    /**
+     * The panels' look, the same in every extension of ours (Andrea 17/12/2026, "stili COERENTI"): white by day,
+     * black at night as the Karoo, the number in the text's colour; a heart-rate zone as a thick edge, zones 4 and 5
+     * in the number too. The inks of karoopanels' PanelInk.
+     */
+    PANEL("Panels"),
     VIVID("Vivid"),
     OUTLINE("Outline"),
     PASTEL("Pastel"),
@@ -26,13 +32,23 @@ enum class TileStyle(val label: String) {
      * Colori per [metric] dato il valore corrente e (per HR) la zona.
      * value/hrZone null = tile senza dati, usa i colori di default dello stile.
      */
-    fun colorsFor(metric: Metric, value: Double?, hrZone: Int?): TileColors {
+    fun colorsFor(metric: Metric, value: Double?, hrZone: Int?, night: Boolean = false): TileColors {
         // The GPS tile is filled with green, orange or red in every style: the colour is what it says
         if (metric == Metric.GPS) return levelColors(gpsLevel(value))
         val zone     = if (metric == Metric.HR) hrZone else null
         val gearHigh = metric == Metric.GEAR && (value?.roundToInt() ?: 0) >= 10
 
         return when (this) {
+            PANEL -> {
+                val bg = if (night) BLACK else WHITE
+                val text = if (night) WHITE else BLACK
+                when {
+                    gearHigh -> TileColors(bg, text, text, borderWidthDp = 3)   // the big cogs: a thick edge in the text's colour
+                    zone == null -> TileColors(bg, text, if (night) 0xFF424242.toInt() else 0xFFBDBDBD.toInt(), borderWidthDp = 1)
+                    else -> TileColors(bg, panelWord(zone, night) ?: text, panelLine(zone, night), borderWidthDp = 3)
+                }
+            }
+
             VIVID -> when {
                 gearHigh     -> TileColors(BLACK, WHITE)
                 zone == 1    -> TileColors(0xFF9E9E9E.toInt(), BLACK)  // 7.8:1
@@ -96,6 +112,18 @@ enum class TileStyle(val label: String) {
         const val ACCENT = 0xFFFF5823.toInt()
         private const val BLACK = 0xFF000000.toInt()
         private const val WHITE = 0xFFFFFFFF.toInt()
+
+        /** PanelInk.line: the zone's colour, readable on white by day and on black at night. */
+        private fun panelLine(zone: Int, night: Boolean): Int = when (zone) {
+            1    -> if (night) 0xFF9E9E9E.toInt() else 0xFF757575.toInt()
+            2    -> if (night) 0xFF2196F3.toInt() else 0xFF1565C0.toInt()
+            3    -> if (night) 0xFF43A047.toInt() else 0xFF2E7D32.toInt()
+            4    -> if (night) 0xFFFF9800.toInt() else 0xFFB34700.toInt()
+            else -> if (night) 0xFFF26B67.toInt() else 0xFFC62828.toInt()
+        }
+
+        /** PanelInk.word: only zones 4 and 5 colour the number. */
+        private fun panelWord(zone: Int, night: Boolean): Int? = if (zone >= 4) panelLine(zone, night) else null
 
         /** Colori pieni delle zone HR (usati come bordo/testo negli stili scuri). */
         private fun zoneAccent(zone: Int): Int = when (zone) {

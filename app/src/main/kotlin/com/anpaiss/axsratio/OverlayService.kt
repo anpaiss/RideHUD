@@ -173,7 +173,7 @@ class OverlayService : Service() {
 
     private fun addMetricView(metric: Metric, slot: Slot) {
         val wm = windowManager ?: return
-        val colors = style.colorsFor(metric, null, null)
+        val colors = style.colorsFor(metric, null, null, night())
         val tv = TextView(this).apply {
             gravity = Gravity.CENTER
             textSize = metric.textSizeSp.toFloat()
@@ -239,11 +239,15 @@ class OverlayService : Service() {
         }
     }
 
+    /** The Karoo's night theme, read at every drawing: the Panels tiles follow it. */
+    private fun night(): Boolean = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+
     private fun render(metric: Metric) {
         val mv = metricViews[metric] ?: return
         val value  = lastValues[metric]
         mv.view.text = metric.format(value, units)
-        applyColors(mv.view, mv.background, style.colorsFor(metric, value, hrZone))
+        applyColors(mv.view, mv.background, style.colorsFor(metric, value, hrZone, night()))
     }
 
     /**
@@ -255,7 +259,8 @@ class OverlayService : Service() {
         bg.setColor(colors.bg)
         bg.setStroke(dpI(colors.borderWidthDp), colors.border)
         tv.setTextColor(colors.text)
-        if (colors.text == 0xFF000000.toInt()) {
+        // no shadow on black text, nor on a white tile (Panels by day): it would only blur the colour
+        if (colors.text == 0xFF000000.toInt() || colors.bg == 0xFFFFFFFF.toInt()) {
             tv.setShadowLayer(0f, 0f, 0f, 0)
         } else {
             tv.setShadowLayer(dpF(2f), 0f, dpF(1f), 0xB3000000.toInt())
