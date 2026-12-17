@@ -44,7 +44,8 @@ enum class TileStyle(val label: String) {
                 val text = if (night) WHITE else BLACK
                 when {
                     gearHigh -> TileColors(bg, text, text, borderWidthDp = 3)   // the big cogs: a thick edge in the text's colour
-                    zone == null -> TileColors(bg, text, if (night) 0xFF424242.toInt() else 0xFFBDBDBD.toInt(), borderWidthDp = 1)
+                    // an edge that parts the white tile from a light map (Antigravity, Stili 06)
+                    zone == null -> TileColors(bg, text, if (night) 0xFF616161.toInt() else 0xFF757575.toInt(), borderWidthDp = 2)
                     else -> TileColors(bg, panelWord(zone, night) ?: text, panelLine(zone, night), borderWidthDp = 3)
                 }
             }

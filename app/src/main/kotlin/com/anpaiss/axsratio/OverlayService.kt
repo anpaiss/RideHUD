@@ -239,6 +239,12 @@ class OverlayService : Service() {
         }
     }
 
+    /** Day to night: every tile again at once, a still one (the gear on a long climb) would stay white. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (style == TileStyle.PANEL) metricViews.keys.toList().forEach { render(it) }
+    }
+
     /** The Karoo's night theme, read at every drawing: the Panels tiles follow it. */
     private fun night(): Boolean = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
         android.content.res.Configuration.UI_MODE_NIGHT_YES

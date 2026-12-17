@@ -13,8 +13,8 @@ class Prefs(ctx: Context) {
 
     var tileStyle: TileStyle
         get() {
-            val raw = sp.getString(KEY_TILE_STYLE, null) ?: return TileStyle.VIVID
-            return runCatching { TileStyle.valueOf(raw) }.getOrDefault(TileStyle.VIVID)
+            val raw = sp.getString(KEY_TILE_STYLE, null) ?: return TileStyle.PANEL   // never chosen: the panels, the default of every extension (17/12/2026)
+            return runCatching { TileStyle.valueOf(raw) }.getOrDefault(TileStyle.PANEL)
         }
         set(v) = sp.edit().putString(KEY_TILE_STYLE, v.name).apply()
 
